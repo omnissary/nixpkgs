@@ -5,7 +5,7 @@
   coreutils,
   cronet-go,
   fetchFromGitHub,
-  go,
+  stdenv,
   installShellFiles,
   nixosTests,
   stdenvNoCC,
@@ -19,7 +19,7 @@ assert lib.assertMsg (
 buildGoModule (finalAttrs: {
   pname = "sing-box";
   # NOTE: also update cronet-go
-  version = "1.14.3";
+  version = "1.14.7";
 
   __structuredAttrs = true;
 
@@ -28,27 +28,21 @@ buildGoModule (finalAttrs: {
     owner = "SagerNet";
     repo = "sing-box";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Cy95gViVKmMYSXTKDbOxCOna7nBJ2b7/b8min1hZ2mM=";
+    hash = "sha256-fyeKsi8t/Cl3vSnNw0gJt97+7aYPt/iidL6lsbrqVzw=";
   };
 
   # Remove distrusted CA certificates from the embedded root stores.
   # TODO: Remove once upstream updates its bundled CA certificates.
   postPatch = ''
-    for cert in \
-      "AAA Certificate Services" \
-      "emSign ECC Root CA - G3" \
-      "emSign Root CA - C1" \
-      "emSign ECC Root CA - C3"; do
-      grep -Fxq "// $cert" common/certificate/mozilla.go
-    done
+    grep -Fxq "// AAA Certificate Services" common/certificate/mozilla.go
     grep -Fq '// CN=emSign ECC Root CA - G3;' common/certificate/chrome.go
 
     sed -i -E \
-      '/^\/\/ (CN=)?(AAA Certificate Services|emSign ECC Root CA - G3|emSign Root CA - C1|emSign ECC Root CA - C3)(;|$)/,/^-----END CERTIFICATE-----$/d' \
+      '/^\/\/ (CN=)?(AAA Certificate Services|emSign ECC Root CA - G3)(;|$)/,/^-----END CERTIFICATE-----$/d' \
       common/certificate/{mozilla,chrome}.go
   '';
 
-  vendorHash = "sha256-wWe4aUpiCD+wgsj7YPJYVER7PxfgUbVTAhjarEzLtTc=";
+  vendorHash = "sha256-dOD9escZgUuaA17Y+SYDeP/IbPvNJ0xdZi+SCQeWfqo=";
 
   tags = [
     "with_gvisor"
@@ -81,6 +75,7 @@ buildGoModule (finalAttrs: {
   // lib.optionalAttrs (withNaiveOutbound && withStaticCronet) {
     CGO_ENABLED = 1;
     CGO_LDFLAGS = "-fuse-ld=lld";
+    CGO_LDFLAGS_ALLOW = "-l:libcronet\\.a";
   };
 
   nativeBuildInputs = [
@@ -122,7 +117,7 @@ buildGoModule (finalAttrs: {
     install -Dm444 release/config/sing-box-split-dns.xml $out/share/dbus-1/system.d/sing-box-split-dns.conf
   ''
   + lib.optionalString (withNaiveOutbound && !withStaticCronet) ''
-    ln -s "${cronet-go}/lib/${go.GOOS}_${go.GOARCH}/libcronet.so" "$out/lib/"
+    ln -s "${cronet-go}/lib/${stdenv.hostPlatform.go.GOOS}_${stdenv.hostPlatform.go.GOARCH}/libcronet.so" "$out/lib/"
   '';
 
   passthru = {

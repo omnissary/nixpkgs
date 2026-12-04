@@ -20,13 +20,13 @@
 }:
 mkLibretroCore {
   core = "dolphin";
-  version = "0-unstable-2026-10-11";
+  version = "0-unstable-2026-11-25";
 
   src = fetchFromGitHub {
     owner = "libretro";
     repo = "dolphin";
-    rev = "7a2d51d5fa3f72e9b03fed30449ac45b6d6ac8e2";
-    hash = "sha256-P0FQgNOB26Mpze+OwPKoFptlljnntq0MYjyaCr+yGWU=";
+    rev = "a91b1d311d4d57757282e0644a63bfd100d8d232";
+    hash = "sha256-Y18IQFx8eh1PoFznbHbO7qVnMKIMsRMqBAAh9CObMp0=";
     fetchSubmodules = true;
   };
 

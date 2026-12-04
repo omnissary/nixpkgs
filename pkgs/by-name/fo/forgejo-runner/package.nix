@@ -29,17 +29,17 @@ let
 in
 buildGoModule (finalAttrs: {
   pname = "forgejo-runner";
-  version = "13.2.0";
+  version = "13.3.0";
 
   src = fetchFromGitea {
     domain = "code.forgejo.org";
     owner = "forgejo";
     repo = "runner";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-2P3lWzC3yxcyiBltFDC1dwwv8Xx2XxEGSa16MdjnV38=";
+    hash = "sha256-9mJwHx8YIAvEeOfJ+9JMxqXvp6uVDkd0vGXWzwSk64U=";
   };
 
-  vendorHash = "sha256-iyXO3LYTr4v1OoD9PS5ksEDIkCIq8hgwgtkLR0bzUZg=";
+  vendorHash = "sha256-MEeF8pLcJ3RS5qYkTFb2REzNhKEsTMmZ9Bv9D4wNM/Y=";
 
   nativeBuildInputs = [ makeWrapper ];
 

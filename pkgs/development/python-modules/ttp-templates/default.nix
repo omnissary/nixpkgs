@@ -8,14 +8,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "ttp-templates";
-  version = "0.6.14";
+  version = "0.6.22";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "dmulyalin";
     repo = "ttp_templates";
     tag = finalAttrs.version;
-    hash = "sha256-KTXUbxmXKTg5Xj5p4pnU3abvBgphaXjI+6NPdIJ3xIY=";
+    hash = "sha256-fxeH/O4ujDUabwK2oyBUEjKxCY/jNTUJ799zZcS5Yjc=";
   };
 
   build-system = [ poetry-core ];

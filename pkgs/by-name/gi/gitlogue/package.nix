@@ -12,7 +12,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gitlogue";
-  version = "0.12.0";
+  version = "0.12.2";
 
   __structuredAttrs = true;
 
@@ -20,10 +20,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "unhappychoice";
     repo = "gitlogue";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-CqaZFng7TTWIGaQbhTYCl+wRdOs0TN4f+thkV8K9Bf8=";
+    hash = "sha256-HQ6508OuAWYaP786keoNIyBsA7kiAgI0f3Ly3KkXEH8=";
   };
 
-  cargoHash = "sha256-upeILLWszjVa2HhMP05b5C1HrLE5EknV2OXXxizVz/c=";
+  cargoHash = "sha256-J0Z0MrrthLOwD7mj9aaj3jyF3o/ZYynYqbi1bwmyodU=";
 
   nativeBuildInputs = [ pkg-config ];
 
@@ -43,12 +43,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "diff_subcommand_with_staged_changes_fails_only_after_ui_startup_without_tty"
     "diff_subcommand_with_staged_changes_quits_cleanly_in_pseudo_tty"
   ] (test: "--skip=${test}");
-
-  env = {
-    OPENSSL_NO_VENDOR = 1;
-    LIBGIT2_NO_VENDOR = 1;
-    LIBSSH2_SYS_USE_PKG_CONFIG = 1;
-  };
 
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];

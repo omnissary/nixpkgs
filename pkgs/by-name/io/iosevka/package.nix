@@ -59,16 +59,16 @@ assert (extraParameters != null) -> set != null;
 
 buildNpmPackage rec {
   pname = "Iosevka${toString set}";
-  version = "34.9.0";
+  version = "34.9.2";
 
   src = fetchFromGitHub {
     owner = "be5invis";
     repo = "iosevka";
     tag = "v${version}";
-    hash = "sha256-JJBsmUtWv8n4IO2AleO/Z1CI2Vbpc1JcwfwJMEUzkLU=";
+    hash = "sha256-/wT9TH212ytHM8nntUc9Hh+jMPtaA0WbFdavlFvH/s0=";
   };
 
-  npmDepsHash = "sha256-KtmL12yQUwCUCjNL6MhClbjuB4oXvYSCqBqau1CO+ss=";
+  npmDepsHash = "sha256-s5LRnu0uf3A5regz69utkA0rn8ntA0TM594r/1ZCuwo=";
   nodejs = nodejs_latest;
 
   nativeBuildInputs = [

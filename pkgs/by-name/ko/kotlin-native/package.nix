@@ -8,7 +8,7 @@
 
 stdenv.mkDerivation rec {
   pname = "kotlin-native";
-  version = "2.2.21";
+  version = "2.5.0";
 
   src =
     let
@@ -26,9 +26,9 @@ stdenv.mkDerivation rec {
       getHash =
         arch:
         {
-          "macos-aarch64" = "sha256-UnDl9wj/7RXrEaApuAaLczIfz0lscQPf+pCeSdJxJeY=";
-          "macos-x86_64" = "sha256-mmsBQrx0yKqvvhnD8CU+oxqhWsOT1RzvzSniN3CeG7g=";
-          "linux-x86_64" = "sha256-oTW6qe+SklxcKu8gwc8DZzTKj+L65duYYXO+uWp6gfg=";
+          "macos-aarch64" = "sha256-cMXp/QZ7P2h6ufF2hCs1OXLL1nWUXPLtSh8pjCERLRk=";
+          "macos-x86_64" = "sha256-ABnfxLMtY8E5KqJkrtIlPB4ML7CSFvjizCabv7i7SbU=";
+          "linux-x86_64" = "sha256-H0VgNZIhHwvVwj0x+YRmJd5LwWpox8UAEeLhqCeCwlM=";
         }
         .${arch};
     in

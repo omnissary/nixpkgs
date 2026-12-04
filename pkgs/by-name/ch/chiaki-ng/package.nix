@@ -6,7 +6,7 @@
   pkg-config,
   protobuf,
   python3,
-  ffmpeg_8,
+  ffmpeg,
   libopus,
   SDL2,
   libevdev,
@@ -31,13 +31,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "chiaki-ng";
-  version = "1.10.0";
+  version = "1.10.1";
 
   src = fetchFromGitHub {
-    owner = "streetpea";
+    owner = "chiaki-ng";
     repo = "chiaki-ng";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-se60wu1rwk/w5QG+pFvdtKD+zsJQdOmBole2WY2KCxw=";
+    hash = "sha256-hp5CKtxiqShI/OQVs0EomjHkCL9xuqNrN2qKDnlGAbg=";
     fetchSubmodules = true;
   };
 
@@ -53,7 +53,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
-    ffmpeg_8
+    ffmpeg
     libopus
     kdePackages.qtbase
     kdePackages.qtmultimedia
@@ -89,7 +89,10 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   qtWrapperArgs = [
-    "--prefix LD_LIBRARY_PATH : ${vulkan-loader}/lib"
+    "--prefix"
+    "LD_LIBRARY_PATH"
+    ":"
+    "${vulkan-loader}/lib"
   ];
 
   pythonPath = [

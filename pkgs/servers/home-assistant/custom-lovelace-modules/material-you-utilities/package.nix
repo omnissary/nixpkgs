@@ -6,16 +6,16 @@
 
 buildNpmPackage rec {
   pname = "material-you-utilities";
-  version = "2.1.27";
+  version = "2.2.2";
 
   src = fetchFromGitHub {
     owner = "Nerwyn";
     repo = "material-you-utilities";
     tag = version;
-    hash = "sha256-7Eq0a0Fv4yK9B4D31+6+XAZ/Xb5nkC6WSlYSh/gru/g=";
+    hash = "sha256-KZGe1hAcAXJKe6ClnBKmgv7AFjI3ZGVGpoD/QJk17IM=";
   };
 
-  npmDepsHash = "sha256-m+JU281p+csGkC2ScwA39DUZlnra8raGGg1lA/CWuM8=";
+  npmDepsHash = "sha256-gWMem4zntxHSZWWuP/SDPMzeiLYwpKR9VgFeslufcYM=";
 
   installPhase = ''
     runHook preInstall

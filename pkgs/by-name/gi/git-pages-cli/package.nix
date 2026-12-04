@@ -8,7 +8,7 @@
 
 buildGoModule (finalAttrs: {
   pname = "git-pages-cli";
-  version = "1.11.2";
+  version = "1.13.2";
 
   __structuredAttrs = true;
 
@@ -16,10 +16,10 @@ buildGoModule (finalAttrs: {
     owner = "git-pages";
     repo = "git-pages-cli";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-E+O6WLZH5kzRakL/gM/bja149IHmB5r5u5yl16+/Bkc=";
+    hash = "sha256-QApBaWsVCgRgYg39LuOvyex+/Datr1bbYd78JxlHrQg=";
   };
 
-  vendorHash = "sha256-0/UY95xWVqIbi/SMoF12CdVp7S36qVI+Q5s2LzEtutI=";
+  vendorHash = "sha256-FCn6V757N3Ytohp4zS/JnEtCEwjmO085Is0CHu08StY=";
 
   ldflags = [
     "-X"

@@ -80,6 +80,12 @@ stdenv.mkDerivation (finalAttrs: {
     # can be found across outputs.
     substituteInPlace cmake/siriusConfig.cmake.in \
       --replace-fail "NO_DEFAULT_PATH" ""
+
+    # src/CMakeLists.txt uses ''${CMAKE_CUDA_ARCHITECTURES} unquoted in
+    # set_target_properties, which breaks when multiple architectures are
+    # set (semicolon-separated list splits into separate arguments).
+    substituteInPlace src/CMakeLists.txt \
+      --replace-fail 'CUDA_ARCHITECTURES ''${CMAKE_CUDA_ARCHITECTURES}' 'CUDA_ARCHITECTURES "''${CMAKE_CUDA_ARCHITECTURES}"'
   '';
 
   outputs = [
@@ -94,6 +100,7 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config
   ]
   ++ lib.optionals (gpuBackend == "cuda") [ cudaPackages.cuda_nvcc ]
+  ++ lib.optionals (gpuBackend == "rocm") [ rocmPackages.clr ]
   ++ lib.optionals enablePython [ pythonPackages.python ];
 
   buildInputs = [
@@ -123,7 +130,7 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals (gpuBackend == "cuda") [
     cudaPackages.cuda_cudart
     cudaPackages.cuda_profiler_api
-    cudaPackages.cuda_nvtx
+    cudaPackages.nvtx
     cudaPackages.libcufft
     cudaPackages.libcusolver
     cudaPackages.libcublas
@@ -179,7 +186,6 @@ stdenv.mkDerivation (finalAttrs: {
   ]
   ++ lib.optionals (gpuBackend == "rocm") [
     "-DSIRIUS_USE_ROCM=ON"
-    "-DHIP_ROOT_DIR=${rocmPackages.clr}"
   ]
   ++ lib.optionals enablePython [
     "-DSIRIUS_CREATE_PYTHON_MODULE=ON"

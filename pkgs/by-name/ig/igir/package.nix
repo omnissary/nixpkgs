@@ -10,7 +10,7 @@
 
   libusb1,
   libuv,
-  libz,
+  zlib,
   lz4,
   sdl2-compat,
   systemdLibs,
@@ -18,16 +18,16 @@
 
 buildNpmPackage rec {
   pname = "igir";
-  version = "5.7.2";
+  version = "5.8.1";
 
   src = fetchFromGitHub {
     owner = "emmercm";
     repo = "igir";
     rev = "v${version}";
-    hash = "sha256-atLfSkOw6nga8PY3rqEmUu4KZxPnmg3R+ocXuKYRs7s=";
+    hash = "sha256-CBzmHLXNqfDLvUjq5sJ3jkUK461Y5YCaBo+Z5KMX488=";
   };
 
-  npmDepsHash = "sha256-k6sVocmdDqKae9yEar1S3hOQlYkz6pAEcJzwbsyV/g0=";
+  npmDepsHash = "sha256-qFYn9WW6BEs9A/Yc5v4PnBikPcqNHGMYYKFHwVcreb0=";
 
   # I have no clue why I have to do this
   postPatch = ''
@@ -40,7 +40,7 @@ buildNpmPackage rec {
     (lib.getLib stdenv.cc.cc)
     libusb1
     libuv
-    libz
+    zlib
     lz4
     sdl2-compat
     systemdLibs

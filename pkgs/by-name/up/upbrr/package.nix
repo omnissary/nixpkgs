@@ -18,18 +18,18 @@ let
 in
 buildGo127Module (finalAttrs: {
   pname = "upbrr";
-  version = "0.4.0";
+  version = "0.4.2";
 
   src = fetchFromGitHub {
     owner = "autobrr";
     repo = "upbrr";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-BouCKS4sz4Immx6OM7XackRcYJWSlSUwv7dSdZ6jo8s=";
+    hash = "sha256-1HmR6blnmPH8zMu/dqLSFW3ZFbAtWCL4dLPTYijn2yE=";
   };
 
   __structuredAttrs = true;
 
-  vendorHash = "sha256-B0+552arHY1tGKU3U0S41/fmWekHQRHRyO6dKppc6jk=";
+  vendorHash = "sha256-n30ydGJze/gB6+Em7gtGneKxNorRdPnk87ICqg+Hx/o=";
 
   subPackages = [ "cmd/upbrr" ];
 
@@ -81,7 +81,7 @@ buildGo127Module (finalAttrs: {
           sourceRoot
           ;
         fetcherVersion = 4;
-        hash = "sha256-0KQ5TmPTmVvvqsiVm/rhT6i7v/Dd+JzWU0uhVGQwKhk=";
+        hash = "sha256-qg037caGM7oav40r14tNTPic8lqJy09RBkR51DUjj/c=";
       };
 
       pnpmBuildScript = "build:bundle";

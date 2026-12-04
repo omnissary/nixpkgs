@@ -4,6 +4,7 @@
   archinfo,
   buildPythonPackage,
   cachetools,
+  callPackage,
   capstone,
   cargo,
   cffi,
@@ -11,6 +12,7 @@
   cxxheaderparser,
   fastmcp,
   fetchFromGitHub,
+  fetchpatch,
   gitpython,
   grpcio-tools,
   keystone-engine,
@@ -47,8 +49,7 @@
 buildPythonPackage (finalAttrs: {
   pname = "angr";
   # Keep angr-management, angr, archinfo, cle, and pyvex in sync.
-  # nixpkgs-update: no auto update
-  version = "10.0.4";
+  version = "10.0.7";
   pyproject = true;
 
   disabled = pythonOlder "3.12";
@@ -57,23 +58,32 @@ buildPythonPackage (finalAttrs: {
     owner = "angr";
     repo = "angr";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-7XPOH5kGpSychDk17jBz7jK7nv9zRsy+dPWaCYCNx50=";
+    hash = "sha256-/XiRMh60Mji4XKVMKG3lbL87tepR3c553E6BjW78Es8=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) src pname version;
-    hash = "sha256-kVDd3sXTyGZPPXg5rFZZqfC3UNqq6AxxHoZdhzMBKyo=";
+    hash = "sha256-EC14fYJHvRizizv2dPaiCJNUo90ief9ohqozoZweaaw=";
   };
+
+  patches = [
+    (fetchpatch {
+      name = "pycparser-3.12-compat.patch";
+      url = "https://github.com/angr/angr/commit/9411b1b87d077d6ab954b0f7e433dc8f466a4857.patch";
+      hash = "sha256-6rzyAs4hlSNY8pSb2Sv9OJbXozxF1+W82cFH1Lr7CLQ=";
+    })
+  ];
 
   pythonRelaxDeps = [
     "cxxheaderparser"
     "lmdb"
+    "pypcode"
+    "z3-solver"
   ];
 
-  # z3 does not provide a dist-info, so python-runtime-deps-check will fail
   postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail '"z3-solver==5.1.0.0",' ""
+    # Nix supplies the build dependency; keep the runtime requirement.
+    sed -i '/^\[build-system\]/,/^\[/{ /"z3-solver/d; }' pyproject.toml
 
     # cxxheaderparser 1.x represents member-function pointers using Pointer.
     substituteInPlace angr/sim_type.py \
@@ -148,10 +158,14 @@ buildPythonPackage (finalAttrs: {
     "pyvex"
   ];
 
+  passthru.updateScript = {
+    command = [ (lib.getExe (callPackage ./update.nix { })) ];
+    supportedFeatures = [ "commit" ];
+  };
+
   passthru.tests.smoke =
     runCommandCC "angr-smoke-test"
       {
-        __structuredAttrs = true;
         nativeBuildInputs = [
           (python.withPackages (_: [
             finalAttrs.finalPackage

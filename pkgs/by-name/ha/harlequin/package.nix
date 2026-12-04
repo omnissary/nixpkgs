@@ -13,15 +13,14 @@
 }:
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "harlequin";
-  version = "2.16.2";
+  version = "2.18.0";
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "tconbeer";
     repo = "harlequin";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Y6cIKzq7zl+k2m/3FFkM5C9l19vzXglBmPvYOx2nXZM=";
+    hash = "sha256-axu8+4ejgTRvhU3AI6kiopMoNJEfNo1dPFB9WpeTIls=";
   };
 
   postPatch =

@@ -1,29 +1,29 @@
 {
   lib,
+  aws-lc,
+  pkg-config,
   rustPlatform,
   fetchFromGitHub,
-  pkg-config,
-  openssl,
   versionCheckHook,
   nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ssh-vault";
-  version = "1.3.6";
+  version = "1.3.11";
 
   src = fetchFromGitHub {
     owner = "ssh-vault";
     repo = "ssh-vault";
     tag = finalAttrs.version;
-    hash = "sha256-mk26aaPXNzJ4Vbq5nSm2H6af4oUhUtlL6yJSziCE4i8=";
+    hash = "sha256-zl2URg8RhJRvjxKXdmj0rfdOyuTnuhLEiq+Dyo3ikYE=";
   };
 
-  cargoHash = "sha256-a7YyfHfza0H+jkzcJoxJQfOqnQEWocCfHQhKHVXiUds=";
+  cargoHash = "sha256-v9I8tE9m9FUhnb2ZwARdh5+JTfWMkTBAgCmgScAN0G8=";
 
   nativeBuildInputs = [ pkg-config ];
 
-  buildInputs = [ openssl ];
+  buildInputs = [ aws-lc ];
 
   # `test_setup_io` requires to be executed in an interactive shell
   checkFlags = [

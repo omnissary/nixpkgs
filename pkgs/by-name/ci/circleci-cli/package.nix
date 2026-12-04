@@ -10,16 +10,18 @@
 
 buildGo127Module (finalAttrs: {
   pname = "circleci-cli";
-  version = "1.5.0";
+  version = "1.20.0";
+
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "CircleCI-Public";
     repo = "circleci-cli";
     rev = "v${finalAttrs.version}";
-    sha256 = "sha256-UzstpYb1YJ9LRk4FzL43suIUSJbZkUo9KlOb1h2CNhk=";
+    sha256 = "sha256-l1RJ9pB5BRSBzhuAV/Fe6Z7Of4SygsEKDeaydcivSY0=";
   };
 
-  vendorHash = "sha256-JhQkQi9JLHqo6gW9gvdwPqb0XRBw0XH/b3oUcZC5giw=";
+  vendorHash = "sha256-cABsIdsrAYbP7YZtDIMHFaofNgxRerx0dBg7wX9W6cs=";
 
   subPackages = [ "cmd/circleci" ];
 

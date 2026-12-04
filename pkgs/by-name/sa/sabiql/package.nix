@@ -14,16 +14,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "sabiql";
-  version = "3.0.1";
+  version = "3.3.0";
 
   src = fetchFromGitHub {
     owner = "riii111";
     repo = "sabiql";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-Jn96Wbrju1NXu9DN0e6GVgS2p4v1F/mXO03Ug2TOVuw=";
+    hash = "sha256-MlZhQHR9jhZTHj40lbf7b4xitVwv/M9LTLzX/3Kpy9Q=";
   };
 
-  cargoHash = "sha256-CFrITQthY+PI08lA0ivFP8JcT4Y0HsotOsJmIwQVI90=";
+  cargoHash = "sha256-D9iu8meW4Y9umEXS0Xe8kMS8tlGAOvkBnJzTeQMnxA0=";
 
   # Upstream use latest rust version need to patch use nixpkgs version
   postPatch = ''

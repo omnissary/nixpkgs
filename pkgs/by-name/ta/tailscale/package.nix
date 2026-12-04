@@ -18,6 +18,7 @@
   # check phase tooling
   gitMinimal,
   openssh,
+  util-linux,
   # check phase tooling - darwin
   unixtools,
 
@@ -27,7 +28,7 @@
 
 buildGo127Module (finalAttrs: {
   pname = "tailscale";
-  version = "1.104.2";
+  version = "1.106.3";
 
   outputs = [
     "out"
@@ -38,10 +39,10 @@ buildGo127Module (finalAttrs: {
     owner = "tailscale";
     repo = "tailscale";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-vMkNFJSwf/UPCUnMZiFd+cfOspdvHMU4GPs/LAqxib0=";
+    hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
   };
 
-  vendorHash = "sha256-VxuDS8QKZ82W/MOlfng0+ZCPSPl5KnK3FYW1puDiNe4=";
+  vendorHash = "sha256-OtxkMh/cpH2wN0+yThIRCVgtTwzK7rCqDl0LDgrVEYg=";
 
   nativeBuildInputs = [
     makeWrapper
@@ -113,6 +114,9 @@ buildGo127Module (finalAttrs: {
 
         # Requires `go` to be installed with the `go tool` system which we don't use
         "TestGoVersion"
+
+        # Agent forwarding dirs are only removed from a root-owned /tmp.
+        "TestAgentForwardDirCleanup" # ssh/tailssh
       ]
       ++ lib.optionals stdenv.hostPlatform.isDarwin [
         # syscall default route interface en0 differs from netstat
@@ -171,7 +175,8 @@ buildGo127Module (finalAttrs: {
     installShellCompletion --cmd tailscale \
       --bash <($out/bin/tailscale completion bash) \
       --fish <($out/bin/tailscale completion fish) \
-      --zsh <($out/bin/tailscale completion zsh)
+      --zsh <($out/bin/tailscale completion zsh) \
+      --powershell <($out/bin/tailscale completion powershell)
   '';
 
   passthru.tests =
@@ -204,8 +209,10 @@ buildGo127Module (finalAttrs: {
         kube = { };
         net = { };
         ssh = old: {
-          # TestSSH and TestExitCodePassthrough drive the server with an ssh client.
-          nativeCheckInputs = old.nativeCheckInputs ++ [ openssh ];
+          # TestSSH and TestExitCodePassthrough drive the server with an ssh client;
+          # TestShutdownWithLingeringDescendant runs `setsid`.
+          nativeCheckInputs =
+            old.nativeCheckInputs ++ [ openssh ] ++ lib.optionals stdenv.hostPlatform.isLinux [ util-linux ];
           env = old.env // {
             # Skip the TestSSH subtests that upstream skips in its own CI;
             # TestSSH/env expects sessions to start in $HOME, which tailssh
@@ -216,6 +223,19 @@ buildGo127Module (finalAttrs: {
           # nothing in the sandbox.
           preCheck = ''
             export TAILSCALE_SSH_DEFAULT_PATH="$PATH"
+
+            # The session monitor tests run children by absolute FHS paths, and
+            # with an empty environment, so give their shell the build's PATH.
+            # Once `ls` is found, the shell execs it in place unless it is not
+            # the last command, and lists the fd `ls` opens on /proc/$$/fd.
+            makeWrapper /bin/sh "$TMPDIR/sh" --set PATH "$PATH"
+            substituteInPlace ssh/tailssh/{fdleak,monitor,monitor_rpc,monitor_teardown_linux,monitor_termination,sessmonitor,tailssh_exitcodes,tailssh_frameorder}_test.go \
+              --replace-fail '"/bin/sh"' "\"$TMPDIR/sh\""
+            substituteInPlace ssh/tailssh/{monitor,monitor_lifecycle,monitor_teardown_linux,session_termination,sessmonitor}_test.go \
+              --replace-fail '"/bin/sleep"' "\"$(type -P sleep)\""
+            substituteInPlace ssh/tailssh/monitor_test.go \
+              --replace-fail '"/usr/bin/id"' "\"$(type -P id)\"" \
+              --replace-fail 'ls -1 /proc/$$/fd"' 'ls -1 /proc/$$/fd; :"'
           '';
         };
         tsnet = { };
@@ -238,6 +258,7 @@ buildGo127Module (finalAttrs: {
           old:
           {
             pname = "${old.pname}-go-tests-${name}";
+            inherit (finalAttrs) goModules;
             outputs = [ "out" ];
             dontBuild = true;
             doCheck = true;

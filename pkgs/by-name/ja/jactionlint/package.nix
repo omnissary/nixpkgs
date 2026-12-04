@@ -11,17 +11,17 @@
 
 buildGoModule (finalAttrs: {
   pname = "jactionlint";
-  version = "2.3.0";
+  version = "2.7.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "jdx";
     repo = "jactionlint";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-/gCh+9NmRDsoqrcLl287qxmpiLnb2hF3vb2KTNP+BXM=";
+    hash = "sha256-Ku42Rxirskrh/LYlBa8IubmfXwt/zuRqQJjtyfJ4v1c=";
   };
 
-  vendorHash = "sha256-SnP9Siop3zgGrVMuHU2IOqDkPKnfyJZVxUB/iBV8hIA=";
+  vendorHash = "sha256-jf7hKPnaSl4iTYT0mtRRAEmgLKAA/lj0vSVoO9+iOvw=";
 
   ldflags = [
     "-s"
@@ -58,6 +58,9 @@ buildGoModule (finalAttrs: {
         "TestLinterFormatErrorMessageInSARIF"
         "TestNoFixGoldens"
         "TestOnlineCoverageGoldens"
+        # Golden files list ubuntu-22.04, which GitHub retires on 2027-04-17, and the linter reads the current date
+        "TestLinterLintError/err/runner_label_concatenation"
+        "TestLinterLintError/err/runner_labels_latest_conflict"
         # Needs real internet access, which the build sandbox does not provide
         "TestFetchError/not_found"
         "TestFetchRemoteYAML"
@@ -66,6 +69,7 @@ buildGoModule (finalAttrs: {
         "TestDetectNoRelease/no_new_version.json"
         "TestCouldNotFetch"
         "TestFetchURL"
+        "TestOwnWorkflowsPlanAndDryRun"
       ];
     in
     [ "-skip=^${lib.concatStringsSep "$|^" skippedTests}$" ];

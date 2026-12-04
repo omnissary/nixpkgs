@@ -5,6 +5,7 @@
   pkg-config,
   openssl,
   dbus,
+  libgit2,
 }:
 
 rustPlatform.buildRustPackage {
@@ -25,6 +26,7 @@ rustPlatform.buildRustPackage {
   buildInputs = [
     openssl
     dbus
+    libgit2
   ];
   buildFeatures = [ "bin" ];
 

@@ -2,9 +2,11 @@
   meta,
   nodejs,
   npmDeps,
+  npmDepsFetcherVersion,
   src,
   version,
 
+  actool,
   autoPatchelfHook,
   buildNpmPackage,
   copyDesktopItems,
@@ -27,6 +29,7 @@ buildNpmPackage {
     src
     nodejs
     npmDeps
+    npmDepsFetcherVersion
     ;
 
   __structuredAttrs = true;
@@ -38,6 +41,7 @@ buildNpmPackage {
     makeWrapper
     python3
   ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [ actool ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     autoPatchelfHook
     copyDesktopItems
@@ -63,6 +67,8 @@ buildNpmPackage {
 
   buildPhase = ''
     runHook preBuild
+
+    npm run postinstall
 
     npm_config_build_from_source=true npm_config_nodedir=${nodejs} \
       npm rebuild node-pty --workspace @getpaseo/server

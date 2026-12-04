@@ -9,6 +9,7 @@
   libtool,
   makeWrapper,
   pkg-config,
+  cecSupport ? true,
   cmake,
   yasm,
   python3Packages,
@@ -76,6 +77,7 @@
   libcrossguid,
   libmicrohttpd,
   bluez,
+  cacert,
   doxygen,
   giflib,
   glib,
@@ -340,8 +342,6 @@ stdenv.mkDerivation (
       zip
       unzip
       mesa-demos
-      libcec
-      libcec_platform
       dcadec
       libuuid
       libxcrypt
@@ -379,6 +379,10 @@ stdenv.mkDerivation (
       libxrandr.dev
       libxtst
       libxfixes
+    ]
+    ++ lib.optionals cecSupport [
+      libcec
+      libcec_platform
     ]
     ++ lib.optional dbusSupport dbus
     ++ lib.optional nfsSupport libnfs
@@ -447,7 +451,7 @@ stdenv.mkDerivation (
       "-DENABLE_INTERNAL_RapidJSON=OFF"
       "-DENABLE_OPTICAL=${if opticalSupport then "ON" else "OFF"}"
       "-DENABLE_VDPAU=${if vdpauSupport then "ON" else "OFF"}"
-      "-DLIRC_DEVICE=/run/lirc/lircd"
+      "-DENABLE_CEC=${if cecSupport then "ON" else "OFF"}"
       "-DSWIG_EXECUTABLE=${buildPackages.swig}/bin/swig"
       "-DFLATBUFFERS_FLATC_EXECUTABLE=${buildPackages.flatbuffers}/bin/flatc"
       "-DPYTHON_EXECUTABLE=${buildPackages.python3Packages.python}/bin/python"
@@ -508,13 +512,15 @@ stdenv.mkDerivation (
               [
                 curl
                 libmad
-                libcec
-                libcec_platform
                 libass
               ]
               ++ lib.optional vdpauSupport libvdpau
               ++ lib.optional nfsSupport libnfs
               ++ lib.optional rtmpSupport rtmpdump
+              ++ lib.optionals cecSupport [
+                libcec
+                libcec_platform
+              ]
             )
           }"
       done
@@ -524,6 +530,9 @@ stdenv.mkDerivation (
 
       substituteInPlace $out/share/xsessions/kodi.desktop \
         --replace kodi-standalone $out/bin/kodi-standalone
+
+      rm $out/share/kodi/system/certs/cacert.pem
+      ln -s ${cacert}/etc/ssl/certs/ca-bundle.crt $out/share/kodi/system/certs/cacert.pem
     '';
 
     doInstallCheck = true;

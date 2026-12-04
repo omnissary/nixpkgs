@@ -209,7 +209,6 @@ rec {
         flac
         libglut
         libjpeg
-        libpng12
         libpulseaudio
         libsamplerate
         libmikmod
@@ -230,6 +229,7 @@ rec {
 
         harfbuzz
         e2fsprogs
+        libgpg-error
         keyutils.lib
         libjack2
         fribidi

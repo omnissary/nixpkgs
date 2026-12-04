@@ -1,24 +1,26 @@
 {
   lib,
+  callPackage,
   buildGoModule,
   fetchFromGitHub,
   fetchurl,
   installShellFiles,
+  runCommand,
   versionCheckHook,
   writableTmpDirAsHomeHook,
 }:
 
 buildGoModule (finalAttrs: {
   pname = "cloudfoundry-cli";
-  version = "8.19.0";
+  version = "8.19.1";
 
   src = fetchFromGitHub {
     owner = "cloudfoundry";
     repo = "cli";
     rev = "v${finalAttrs.version}";
-    sha256 = "sha256-fSt3OyeXK6YAbKem/s+fvhm/BxTve65GSEk4htjzBAI=";
+    sha256 = "sha256-ovGOHIXfSK9BmJiNAhJXn0ulnG7rVjNdhyeeeneMcH0=";
   };
-  vendorHash = "sha256-cDiYny1BiikrzLRkFmDQefOVTOvzbM86N1Uted3m9Mg=";
+  vendorHash = "sha256-bVGOhjXxwHS1uNKCA1cJ/jL5mwpF3tDzvf/KYuXICqA=";
 
   subPackages = [ "." ];
 
@@ -52,6 +54,28 @@ buildGoModule (finalAttrs: {
     versionCheckHook
     writableTmpDirAsHomeHook
   ];
+
+  passthru = {
+    withPlugins = callPackage ./with-plugins.nix {
+      cloudfoundry-cli = finalAttrs.finalPackage;
+    };
+
+    tests.with-plugins =
+      runCommand "cloudfoundry-cli-with-plugins-test"
+        {
+          nativeBuildInputs = [
+            (finalAttrs.finalPackage.withPlugins (ps: [ ps.multiapps ]))
+            writableTmpDirAsHomeHook
+          ];
+        }
+        ''
+          cf plugins | tee plugins.txt
+          grep -q '^multiapps' plugins.txt
+          cf deploy --help > deploy-help.txt
+          grep -q 'Deploy a multi-target app archive' deploy-help.txt
+          touch $out
+        '';
+  };
 
   meta = {
     description = "Official command line client for Cloud Foundry";

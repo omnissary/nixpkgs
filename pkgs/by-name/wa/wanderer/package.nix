@@ -9,18 +9,25 @@
 
 buildGoModule (finalAttrs: {
   pname = "wanderer";
-  version = "0.21.1";
+  version = "0.21.2";
 
   src = fetchFromGitHub {
     owner = "open-wanderer";
     repo = "wanderer";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-SFHSRDvGxNlnBLSNsHY3B83eQKuffIhTvvwUCYjsBiE=";
+    hash = "sha256-7B0dSbErdkxPiG+k9CKXiEA+ZYKXEvOwsRvk5jkE1kc=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/db";
 
-  vendorHash = "sha256-70tr+t7R1B0maLuu01HaFgANSbN6Rr2PUxcFjc/5xw0=";
+  vendorHash = "sha256-x7NdRBCpDQQ2vvi7sdFevmwi1BxphoqfNK5r6AZExLM=";
+
+  # pocketbase < 0.40 overflows the stack with Go 1.27's json/v2
+  # https://github.com/pocketbase/pocketbase/issues/7811
+  env.GOEXPERIMENT = "nojsonv2";
+
+  # pocketbase/routes runs close to go test's default 10m timeout.
+  checkFlags = [ "-timeout=15m" ];
 
   postInstall = ''
     mv $out/bin/pocketbase $out/bin/wanderer

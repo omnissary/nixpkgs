@@ -3,32 +3,47 @@
   aiohttp,
   aiomqtt,
   buildPythonPackage,
+  certifi,
   fetchFromGitHub,
   openssl,
   orjson,
   pytest-cov-stub,
   pytestCheckHook,
   setuptools,
+  yarl,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "aiovitesy";
-  version = "1.4.0";
+  version = "1.4.9";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "chemelli74";
     repo = "aiovitesy";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dbTgwtv+jxaYFgwEYUij0uANFyQ+J+G85b54ZPrSr9Y=";
+    hash = "sha256-1okeOjjC2zC9AkUt4A6Stke2smqDNaPVNX241+ubBF0=";
   };
+
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail "setuptools>=84.2.1" "setuptools"
+  '';
+
+  pythonRelaxDeps = [
+    "aiohttp"
+    "certifi"
+    "orjson"
+  ];
 
   build-system = [ setuptools ];
 
   dependencies = [
     aiohttp
     aiomqtt
+    certifi
     orjson
+    yarl
   ];
 
   nativeCheckInputs = [

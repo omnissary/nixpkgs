@@ -24,13 +24,13 @@
 }:
 let
   pname = "plezy";
-  version = "2.24.0";
+  version = "2.26.0";
 
   src = fetchFromGitHub {
     owner = "edde746";
     repo = "plezy";
     tag = version;
-    hash = "sha256-yJoeQpOci40R2gt/KAqQaQ63PhzzRo0l9P3M7bjcx6U=";
+    hash = "sha256-B3YQQgh9gt/zkuzsnhauGUWbyDnApkQyyAF7eVIz3n4=";
   };
 
   simdutf = fetchurl {
@@ -141,7 +141,7 @@ let
 
     src = fetchurl {
       url = "https://github.com/edde746/plezy/releases/download/${version}/plezy-macos.dmg";
-      hash = "sha256-k+zZ735ZspfmTIh7gjZHLwBtHx3dK6BtyT2VKCYVD/I=";
+      hash = "sha256-D1jp/y0QJeNaY3NlW5HsRCnB/4+uwo7fizk0tR2wTww=";
     };
 
     nativeBuildInputs = [

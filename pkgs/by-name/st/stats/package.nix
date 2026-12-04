@@ -62,6 +62,8 @@ let
       };
       NSBluetoothAlwaysUsageDescription = "This permission allows obtaining battery level of Bluetooth devices";
       NSHumanReadableCopyright = "Copyright © 2020 Serhiy Mytrovtsiy. All rights reserved.";
+      NSLocationUsageDescription = "This permission allows displaying the connected Wi-Fi network name and BSSID.";
+      NSLocationWhenInUseUsageDescription = "This permission allows displaying the connected Wi-Fi network name and BSSID.";
       NSPrincipalClass = "NSApplication";
       NSUserNotificationAlertStyle = "alert";
       TeamId = "RP2S87B72W";
@@ -69,7 +71,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "stats";
-  version = "3.0.17";
+  version = "3.0.21";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -78,7 +80,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "exelban";
     repo = "Stats";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-PpifztjKCuRQ6uvsvf78hh04yyRhDvjPAw+Bjug0mLg=";
+    hash = "sha256-3WG3pJAnipuWA8+hcpBBsBuIXPraODXqe6bwGSX7+Zo=";
   };
 
   nativeBuildInputs = [
@@ -94,19 +96,6 @@ stdenv.mkDerivation (finalAttrs: {
   # Stats uses IOReport private API symbols declared in bridging headers
   env.NIX_LDFLAGS = "-lIOReport";
 
-  # Swift 5.10 doesn't support trailing commas in argument lists (Swift 6 feature)
-  # Remove them from all Swift source files
-  postPatch = ''
-    find . -name '*.swift' -exec perl -0777 -pi -e '
-      s/,(\s*\))/$1/g;
-      s/\@retroactive //g;
-    ' {} +
-
-    # CWPHYMode.mode11be (WiFi 7) requires macOS 15+ SDK; @unknown default covers it
-    sed -i '/mode11be/d' Modules/Net/readers.swift
-
-  '';
-
   dontConfigure = true;
 
   buildPhase = ''
@@ -121,10 +110,7 @@ stdenv.mkDerivation (finalAttrs: {
       -Xcc -IKit/lldb/include
       -Xcc -I${leveldb.dev}/include/leveldb
       -disable-bridging-pch
-      # Stamp binaries with macOS 26 SDK version so the system applies Liquid Glass UI
-      # The Swift compiler in nixpkgs uses SDK 14 headers (which compile fine), but without
-      # this flag the linker records SDK 14 and macOS withholds it (Liquid Glass)
-      -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 26.0
+      -target ${stdenv.hostPlatform.swift.triple}
     )
 
     buildFramework() {

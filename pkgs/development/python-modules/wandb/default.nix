@@ -14,6 +14,8 @@
   rustPlatform,
 
   ## parquet-rust-wrapper
+  pkg-config,
+  pkgsHostTarget,
   cacert,
 
   ## wandb
@@ -96,6 +98,8 @@ let
     version = "0.8.0";
     inherit src;
 
+    __structuredAttrs = true;
+
     sourceRoot = "${src.name}/symon";
 
     cargoHash = "sha256-ZMa3aGbp4AtFBmATEua+woRlI9l7nTxfrevPcoZ3s1Y=";
@@ -123,6 +127,8 @@ let
     version = "0.1.1";
     inherit src;
 
+    __structuredAttrs = true;
+
     sourceRoot = "${src.name}/parquet-rust-wrapper";
 
     cargoHash = "sha256-F68Rvfc04eI/y0Z5tGtQn4zEmqLuMZGZiKEh2HMFi/g=";
@@ -132,6 +138,12 @@ let
       # build a client at all without system CA certificates.
       # Its setup hook exports `SSL_CERT_FILE`.
       cacert
+      pkg-config
+    ];
+
+    buildInputs = [
+      pkgsHostTarget.aws-lc
+      pkgsHostTarget.zstd
     ];
 
     # The original build script renames the library:
@@ -146,6 +158,8 @@ let
   wandb-core = buildGo127Module {
     pname = "wandb-core";
     inherit src version;
+
+    __structuredAttrs = true;
 
     sourceRoot = "${src.name}/core";
 

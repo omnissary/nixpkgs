@@ -15,15 +15,14 @@
 
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "mistral-vibe";
-  version = "3.0.1";
+  version = "3.1.5";
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "mistralai";
     repo = "mistral-vibe";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-W1gpG0eZYXbY4j3/dtOMpvIznLAmNDYGkXdJJvaA6eA=";
+    hash = "sha256-yGJHCg4R9zOiY+tfxyOSCUOtqr7dBna59zcGSwp0WkI=";
   };
 
   patches = [
@@ -45,7 +44,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
     sourceRoot = "${finalAttrs.src.name}/${finalAttrs.cargoRoot}";
-    hash = "sha256-JkmZ65pnioLfTLg9Nmtsjs4m6lB72c6iTKvnwz48Gqo=";
+    hash = "sha256-HGYTsDY9XOprkaJfPM7ECzyeugBGiGCwyYXr1UFvVxc=";
   };
 
   nativeBuildInputs = [
@@ -72,6 +71,13 @@ python3Packages.buildPythonApplication (finalAttrs: {
   '';
 
   pythonRelaxDeps = true;
+  pythonRemoveDeps = [
+    # Not packaged in nixpkgs, and not imported by vibe
+    "opentelemetry-exporter-otlp-common"
+    # Not packaged in nixpkgs. Provides the `mistralai.vibe.harness` target runtime,
+    # which vibe itself does not import (only tests/app_server/test_session_api_rename.py)
+    "mistralai-vibe-harness"
+  ];
   dependencies =
     with python3Packages;
     [
@@ -79,7 +85,9 @@ python3Packages.buildPythonApplication (finalAttrs: {
       annotated-types
       anyio
       attrs
+      authlib
       beautifulsoup4
+      brotli
       cachetools
       certifi
       cffi
@@ -95,30 +103,29 @@ python3Packages.buildPythonApplication (finalAttrs: {
       googleapis-common-protos
       h11
       httpcore
+      httpcore2
       httpx
-      httpx-sse
+      httpx2
       humanize
       idna
-      importlib-metadata
       jaraco-classes
       jaraco-context
       jaraco-functools
+      joserfc
       jsonpatch
       jsonpath-python
       jsonpointer
       jsonschema
       jsonschema-specifications
       keyring
-      linkify-it-py
-      markdown-it-py
       markdownify
       mcp
-      mdit-py-plugins
-      mdurl
+      mcp-types
       miniaudio
       mistralai
       more-itertools
       opentelemetry-api
+      opentelemetry-exporter-http-transport
       opentelemetry-exporter-otlp-proto-common
       opentelemetry-exporter-otlp-proto-http
       opentelemetry-proto
@@ -126,7 +133,6 @@ python3Packages.buildPythonApplication (finalAttrs: {
       opentelemetry-semantic-conventions
       packaging
       pexpect
-      platformdirs
       protobuf
       ptyprocess
       pyasn1
@@ -135,9 +141,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
       pydantic
       pydantic-core
       pydantic-settings
-      pygments
       pyjwt
-      pyperclip
       python-dateutil
       python-dotenv
       python-multipart
@@ -145,30 +149,28 @@ python3Packages.buildPythonApplication (finalAttrs: {
       referencing
       requests
       rfc8785
-      rich
       rpds-py
       sentry-sdk
       setproctitle
       six
       smmap
+      socksio
       soupsieve
       sse-starlette
       starlette
-      textual
-      textual-speedups
+      structlog
+      tenacity
       tomli-w
       tree-sitter
       tree-sitter-bash
       truststore
       typing-extensions
       typing-inspection
-      uc-micro-py
       urllib3
+      uuid-utils
       uvicorn
       watchfiles
       websockets
-      zipp
-      zstandard
     ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [
       jeepney
@@ -182,10 +184,10 @@ python3Packages.buildPythonApplication (finalAttrs: {
     gitMinimal
     python3Packages.pyte
     python3Packages.pytest-asyncio
-    python3Packages.pytest-textual-snapshot
     python3Packages.pytest-xdist
     python3Packages.pytestCheckHook
     python3Packages.respx
+    python3Packages.rich
     python3Packages.tomlkit
     uv
     versionCheckHook
@@ -199,51 +201,26 @@ python3Packages.buildPythonApplication (finalAttrs: {
   '';
 
   disabledTests = [
-    # AssertionError: assert <MCPSourceStatus.UNAVAILABLE: 'unavailable'> is <MCPSourceStatus.ENABLED: 'enabled'>
-    "test_mcp_catalog_read_refresh_toggle_remove_and_compatibility_aliases"
-
-    # vibe.core.llm.exceptions.BackendError: LLM backend error [mock-provider]
-    # reason: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1032)
-    "test_generic_backend_streaming_uses_ssl_cert_file"
-
     # TypeError: cannot pickle 'itertools.count' object (Python 3.14 compatibility)
     "test_orchestrator_deepcopies_and_stays_functional"
-
-    # The sandbox helper runs `python3 -I`, which cannot import the harness runtime
-    # assert 3 == 1
-    "test_a_sandbox_without_skills_of_its_own_needs_no_upload"
-
-    # An extra notification is emitted because connectors fail to load (no network)
-    "test_opening_a_unified_session_notifies_invalid_managed_config"
-
-    # Flaky: TimeoutError
-    "test_unified_host_reads_the_live_public_event_cursor"
-
-    # Flaky: session references are not yet garbage-collected
-    "test_closed_sessions_release_their_servers_and_background_tasks"
 
     # Both writes land in the same coarse filesystem timestamp tick, so the
     # (device, inode, mtime, size) fingerprint does not change
     "test_changes_when_file_changes"
 
-    # Upstream pins mistralai==2.6.0, whose `create_or_update_user_credentials_async`
-    # was replaced by `create_credentials_async` in later versions
-    "test_connect_http_failure_reads_as_a_sentence_without_the_body"
-    "test_connect_turns_a_no_auth_connector_into_a_connected_one"
-    "test_connect_without_credentials_creates_the_default_user_connection"
+    # TypeError: OTLPSpanExporter.__init__() got an unexpected keyword argument '_transport'
+    # (requires opentelemetry-exporter-otlp-proto-http>=1.45.0)
+    "test_trace_export_swaps_each_batch_and_keeps_tenant_headers"
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    # AssertionError: assert 'alive' == 'gone'
-    "test_background_processes_answer_the_model_alike_on_the_host_and_in_a_sandbox"
-
-    # RuntimeError: Session lease file watcher did not start
-    "test_unified_lease_subscription_ends_with_its_connection"
-    "test_unified_lease_subscription_reports_held_sessions_then_changes"
+    # The killed shell's stdout does not close in time (TimeoutError)
+    "test_killing_a_shell_right_after_its_first_output_kills_its_next_command"
   ];
 
   disabledTestPaths = [
-    # All snapshot tests use syrupy 4.8.0, which is not packaged here.
-    "tests/snapshots/"
+    # The app-server suite makes up ~96% of the test time, and many of its tests hang
+    # retrying model calls to the (unreachable) Mistral API in the sandbox
+    "tests/app_server"
 
     # These tests invoke uv run and fail to import the packaged pydantic extension.
     "tests/e2e/agent_loop_characterization/test_resume.py"
@@ -263,10 +240,6 @@ python3Packages.buildPythonApplication (finalAttrs: {
     # The installer is run with a PATH restricted to /usr/bin:/bin, where the
     # sandbox provides no `bash`
     "tests/test_install_script.py"
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    # RuntimeError: Session lease file watcher did not start
-    "tests/app_server/test_session_lease_watch.py"
   ];
 
   __darwinAllowLocalNetworking = true;
@@ -281,7 +254,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
   meta = {
     description = "Minimal CLI coding agent by Mistral";
     homepage = "https://github.com/mistralai/mistral-vibe";
-    changelog = "https://github.com/mistralai/mistral-vibe/blob/${finalAttrs.src.tag}/CHANGELOG.md";
+    changelog = "https://github.com/mistralai/mistral-vibe/blob/${finalAttrs.src.rev}/CHANGELOG.md";
     license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [
       GaetanLepage
