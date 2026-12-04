@@ -27,4 +27,4 @@ update:
     git fetch --progress origin master:master
     git checkout -b '{{ version }}'
     git checkout -
-    git rebase --no-update-refs origin/master
+    git merge --no-edit origin/master
